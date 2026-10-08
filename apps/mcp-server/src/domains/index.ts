@@ -1,30 +1,22 @@
 import { McpServer } from '@modelcontextprotocol/server'
-import { PublicApiClient } from '../api/publicApiClient'
-import { registerEventTools } from './events/tools'
-import { registerEventResources } from './events/resources'
-import { registerSessionTools } from './sessions/tools'
-import { registerTeamMemberTools } from './team-members/tools'
-import { registerEventUserTools } from './event-users/tools'
-import { registerSessionParticipantTools } from './session-participants/tools'
+import { KalturaClient } from '@kaltura/commons-utils'
+import { registerMediaTools } from './media/tools'
 
 export function registerAllDomainTools(
   server: McpServer,
   ks: string,
-  publicApiClient: PublicApiClient,
+  publicApiClient: KalturaClient,
   scopes: string[],
 ): void {
-  registerEventTools(server, ks, publicApiClient, scopes)
-  registerSessionTools(server, ks, publicApiClient, scopes)
-  registerTeamMemberTools(server, ks, publicApiClient, scopes)
-  registerEventUserTools(server, ks, publicApiClient, scopes)
-  registerSessionParticipantTools(server, ks, publicApiClient, scopes)
+  //registerEventTools(server, ks, publicApiClient, scopes)
+  registerMediaTools(server, ks, publicApiClient)
 }
 
-export function registerAllDomainResources(
+/*export function registerAllDomainResources(
   server: McpServer,
   ks: string,
-  publicApiClient: PublicApiClient,
+  publicApiClient: KalturaClient,
   scopes: string[],
 ): void {
   registerEventResources(server, ks, publicApiClient, scopes)
-}
+}*/

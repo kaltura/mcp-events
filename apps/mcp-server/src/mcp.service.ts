@@ -7,9 +7,9 @@ import {
   type McpRequestContext,
 } from '@modelcontextprotocol/server'
 import { config } from './config/config'
-import { registerAllDomainTools, registerAllDomainResources } from './domains'
-import { PublicApiClient } from './api/publicApiClient'
+import { registerAllDomainTools } from './domains'
 import { Request, Response } from 'express'
+import { KalturaClient } from '@kaltura/commons-utils'
 
 /**
  * MCP Service — stateless mode.
@@ -31,7 +31,7 @@ export class McpService implements OnModuleDestroy {
     onerror: (error) => this.logger.error(`MCP handler error: ${error.message}`, error.stack),
   })
 
-  constructor(private readonly publicApiClient: PublicApiClient) {
+  constructor(private readonly publicApiClient: KalturaClient) {
     this.logger.log('MCP Service initialized (stateless mode)')
   }
 
@@ -69,7 +69,6 @@ export class McpService implements OnModuleDestroy {
     })
 
     registerAllDomainTools(mcpServer, ks, this.publicApiClient, scopes)
-    registerAllDomainResources(mcpServer, ks, this.publicApiClient, scopes)
 
     return mcpServer
   }

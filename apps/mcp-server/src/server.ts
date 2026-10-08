@@ -1,9 +1,10 @@
 import { serveStdio, type StdioServerHandle } from '@modelcontextprotocol/server/stdio'
 import { McpServer } from '@modelcontextprotocol/server'
 import { config } from './config/config'
-import { registerAllDomainTools, registerAllDomainResources } from './domains'
-import { PublicApiClient } from './api/publicApiClient'
+import { registerAllDomainTools } from './domains'
 import { SCOPES } from './auth/scopes'
+import { Env, KalturaClient } from '@kaltura/commons-utils'
+import { Logger } from '@kaltura/commons-utils'
 
 /**
  * Initialize and start the MCP server (stdio mode for local development)
@@ -23,9 +24,24 @@ export function startServer(): StdioServerHandle {
           'Set it in .env file or provide it when starting the server.',
       )
     }
+    const api_endpoint = config.kaltura.api_endpoint
+    if (!api_endpoint) {
+      throw new Error(
+        'KALTURA_API_URL environment variable is required for stdio mode. ' +
+          'Set it in .env file or provide it when starting the server.',
+      )
+    }
 
     // Create API client instance
-    const publicApiClient = new PublicApiClient()
+    const stdioLogger: Logger = {
+      debug: (msg, obj) => console.error(`[DEBUG] ${msg}`, obj ?? ''),
+      error: (msg, obj) => console.error(`[ERROR] ${msg}`, obj ?? ''),
+      log: (msg, obj) => console.error(`[INFO]  ${msg}`, obj ?? ''),
+      verbose: (msg, obj) => console.error(`[VERB]  ${msg}`, obj ?? ''),
+      warn: (msg, obj) => console.error(`[WARN]  ${msg}`, obj ?? ''),
+    }
+    const publicApiClient = new KalturaClient(api_endpoint, stdioLogger)
+
 
     const buildServer = (): McpServer => {
       // Create an MCP server with configuration
@@ -36,8 +52,6 @@ export function startServer(): StdioServerHandle {
 
       // Register all tools with KS from environment — stdio mode is trusted, grant all scopes
       registerAllDomainTools(server, ks, publicApiClient, [...SCOPES])
-      // Register all resources with KS from environment
-      registerAllDomainResources(server, ks, publicApiClient, [...SCOPES])
 
       return server
     }

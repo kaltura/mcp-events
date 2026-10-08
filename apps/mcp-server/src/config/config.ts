@@ -24,6 +24,7 @@ export const config = {
   kaltura: {
     urls: Envs[env as keyof typeof Envs],
     ks: process.env.KALTURA_KS,
+    api_endpoint: process.env.KALTURA_API_URL,
   },
   server: {
     port: process.env.KALTURA_MCP_SERVER_PORT ?? 3000,

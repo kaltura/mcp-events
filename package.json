@@ -33,6 +33,8 @@
     "typescript-eslint": "^8.53.0"
   },
   "dependencies": {
+    "@kaltura/commons-utils": "^0.3.1",
+    "@kaltura/services-common": "^0.10.1",
     "@modelcontextprotocol/node": "^2.0.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "@nestjs/common": "^11.1.19",

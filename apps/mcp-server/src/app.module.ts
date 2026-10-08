@@ -3,8 +3,8 @@ import { HealthChecker } from './health/health-check.provider'
 import { HealthController } from './health/health.controller'
 import { McpService } from './mcp.service'
 import { McpController } from './mcp.controller'
-import { PublicApiClient } from './api/publicApiClient'
 import { BearerAuthMiddleware } from './auth/bearer-auth.middleware'
+import { KalturaClient } from '@kaltura/commons-utils'
 
 /**
  * Main application module
@@ -16,7 +16,7 @@ import { BearerAuthMiddleware } from './auth/bearer-auth.middleware'
  */
 @Module({
   imports: [],
-  providers: [McpService, PublicApiClient, HealthChecker],
+  providers: [McpService, KalturaClient, HealthChecker],
   controllers: [McpController, HealthController],
 })
 export class AppModule implements NestModule {
