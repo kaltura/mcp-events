@@ -87,6 +87,8 @@ Add to `claude_desktop_config.json` and restart:
 | `KALTURA_ENV` | API environment: `NVP` (North America, default), `EU` (European region, IRP), `DE` (German region, FRP) | `NVP` | both | no |
 | `KALTURA_PUBLIC_API` | Custom API base URL (overrides `KALTURA_ENV`) | — | both | no |
 | `KALTURA_MCP_SERVER_PORT` | Port the HTTP server listens on | `3000` | http | no |
+| `KALTURA_MAX_LENGTH_LONG_FORM` | Max characters for long-form text fields (e.g. description) before truncation | `10` | both | no |
+| `KALTURA_MAX_LENGTH_SHORT_FORM` | Max characters for short-form text fields (e.g. name) before truncation | `200` | both | no |
 
 ---
 

@@ -20,7 +20,20 @@ const isCustom = process.env.KALTURA_PUBLIC_API
 const env = isCustom ? '_CUSTOM' : process.env.KALTURA_ENV || 'NVP'
 assert(env in Envs, `Invalid ENV value: ${env}`)
 
+// Unset (or empty) falls back to the default; a set-but-invalid value fails fast at startup.
+function positiveIntFromEnv(name: string, fallback: number): number {
+  const raw = process.env[name]
+  if (raw === undefined || raw.trim() === '') return fallback
+  const value = Number(raw)
+  assert(Number.isInteger(value) && value >= 1, `Invalid ${name}: "${raw}" must be a positive integer`)
+  return value
+}
+
 export const config = {
+  output: {
+    maxLengthLongForm: positiveIntFromEnv('KALTURA_MAX_LENGTH_LONG_FORM', 10),
+    maxLengthShortForm: positiveIntFromEnv('KALTURA_MAX_LENGTH_SHORT_FORM', 200),
+  },
   kaltura: {
     urls: Envs[env as keyof typeof Envs],
     ks: process.env.KALTURA_KS,
