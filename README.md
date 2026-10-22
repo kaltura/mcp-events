@@ -91,3 +91,10 @@ Add to `claude_desktop_config.json` and restart:
 ---
 
 Made with ❤️ by Kaltura.
+
+<!-- 
+
+# For NVQ2 environment Server Setup
+> claude mcp add --transport http events-mcp-nvq2 http://127.0.0.1:<SDM-PORT-OF-EVENTS-MCP-NVQ2>/mcp --scope user 
+
+-->
