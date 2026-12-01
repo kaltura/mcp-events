@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common'
 import { config } from '../config/config'
 import { SessionType, SessionVisibility } from '../domains/sessions/schemas'
-import { TListEventFilterDto } from '../domains/events/schemas'
+import { SingleSessionType, TEventOrderBy, TListEventFilterDto } from '../domains/events/schemas'
+import { MediaOrderBy, MediaType, MediaVisibility } from '../domains/media/schemas'
 
 /**
  * API client for Public API
@@ -22,13 +23,8 @@ export class PublicApiClient {
     session: {
       create: 'sessions/create',
       list: 'sessions/list',
-      speakerList: 'sessions/speakerList',
-    },
-    teamMember: {
-      create: 'team-members/create',
-      update: 'team-members/update',
-      delete: 'team-members/delete',
-      list: 'team-members/list',
+      update: 'sessions/update',
+      delete: 'sessions/delete',
     },
     eventUser: {
       invite: 'event-users/invite',
@@ -41,6 +37,20 @@ export class PublicApiClient {
       remove: 'session-participants/remove',
       update: 'session-participants/update',
       list: 'session-participants/list',
+    },
+    media: {
+      list: 'media/list',
+      update: 'media/update',
+      delete: 'media/delete',
+    },
+    registration: {
+      setStatus: 'registration/setStatus',
+    },
+    customDomain: {
+      get: 'custom-domains/get',
+      set: 'custom-domains/set',
+      unset: 'custom-domains/unset',
+      listAllowed: 'custom-domains/listAllowed',
     },
   })
 
@@ -61,6 +71,8 @@ export class PublicApiClient {
       endDate: string
       timezone: string
       description?: string
+      createSingleSession?: boolean
+      singleSessionType?: SingleSessionType
     },
   ): Promise<string> {
     const response = await fetch(`${this.baseUrl}/${this.paths.event.create}`, {
@@ -85,6 +97,7 @@ export class PublicApiClient {
     params: {
       filter?: TListEventFilterDto
       pager?: { offset?: number; limit?: number }
+      orderBy?: TEventOrderBy
     },
   ): Promise<unknown> {
     const response = await fetch(`${this.baseUrl}/${this.paths.event.list}`, {
@@ -244,74 +257,32 @@ export class PublicApiClient {
     return await response.text()
   }
 
-  // ─── Team Members ────────────────────────────────────────────────────────────
-
-  async createTeamMember(
+  /**
+   * Update an existing session's properties and/or visibility
+   * @param ks Kaltura Session for this request
+   */
+  async updateSession(
     ks: string,
     params: {
-      email: string
-      role: 'Admin' | 'Organizer' | 'ContentManager'
-      firstName: string
-      lastName: string
+      eventId: number
+      sessionId: string
+      name?: string
+      description?: string
+      startDate?: string
+      endDate?: string
+      tags?: string[]
+      visibility?: SessionVisibility
     },
   ): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/${this.paths.teamMember.create}`, {
-      method: 'POST',
-      headers: this.getHeaders(ks),
-      body: JSON.stringify(params),
-    })
-    if (!response.ok) {
-      await this.handleResponseError(response, 'createTeamMember')
-    }
-    return await response.text()
+    return this.post(ks, this.paths.session.update, params, 'updateSession')
   }
 
-  async updateTeamMember(
-    ks: string,
-    params: {
-      id: string
-      firstName?: string
-      lastName?: string
-      role?: 'Admin' | 'Organizer' | 'ContentManager'
-      disabled?: boolean
-    },
-  ): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/${this.paths.teamMember.update}`, {
-      method: 'POST',
-      headers: this.getHeaders(ks),
-      body: JSON.stringify(params),
-    })
-    if (!response.ok) {
-      await this.handleResponseError(response, 'updateTeamMember')
-    }
-    return await response.text()
-  }
-
-  async deleteTeamMember(ks: string, params: { id: string }): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/${this.paths.teamMember.delete}`, {
-      method: 'POST',
-      headers: this.getHeaders(ks),
-      body: JSON.stringify(params),
-    })
-    if (!response.ok) {
-      await this.handleResponseError(response, 'deleteTeamMember')
-    }
-    return await response.text()
-  }
-
-  async listTeamMembers(
-    ks: string,
-    params: { pager?: { offset?: number; limit?: number } },
-  ): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/${this.paths.teamMember.list}`, {
-      method: 'POST',
-      headers: this.getHeaders(ks),
-      body: JSON.stringify(params),
-    })
-    if (!response.ok) {
-      await this.handleResponseError(response, 'listTeamMembers')
-    }
-    return await response.text()
+  /**
+   * Permanently delete a session from an event
+   * @param ks Kaltura Session for this request
+   */
+  async deleteSession(ks: string, params: { eventId: number; sessionId: string }): Promise<string> {
+    return this.post(ks, this.paths.session.delete, params, 'deleteSession')
   }
 
   // ─── Event Users ─────────────────────────────────────────────────────────────
@@ -468,6 +439,83 @@ export class PublicApiClient {
     })
     if (!response.ok) {
       await this.handleResponseError(response, 'listSessionParticipants')
+    }
+    return await response.text()
+  }
+
+  // ─── Media ───────────────────────────────────────────────────────────────────
+
+  async listMedia(
+    ks: string,
+    params: {
+      eventId: number
+      filter?: { searchTerm?: string; mediaType?: MediaType; visibility?: MediaVisibility; idIn?: string[] }
+      pager?: { offset?: number; limit?: number }
+      orderBy?: MediaOrderBy
+    },
+  ): Promise<string> {
+    return this.post(ks, this.paths.media.list, params, 'listMedia')
+  }
+
+  async updateMedia(
+    ks: string,
+    params: {
+      eventId: number
+      mediaId: string
+      name?: string
+      description?: string
+      visibility?: MediaVisibility
+    },
+  ): Promise<string> {
+    return this.post(ks, this.paths.media.update, params, 'updateMedia')
+  }
+
+  async deleteMedia(ks: string, params: { eventId: number; mediaId: string }): Promise<string> {
+    return this.post(ks, this.paths.media.delete, params, 'deleteMedia')
+  }
+
+  // ─── Registration ────────────────────────────────────────────────────────────
+
+  async setRegistrationStatus(
+    ks: string,
+    params: { eventId: number; isRegistrationOpen: boolean },
+  ): Promise<string> {
+    return this.post(ks, this.paths.registration.setStatus, params, 'setRegistrationStatus')
+  }
+
+  // ─── Custom Domains ──────────────────────────────────────────────────────────
+
+  async getCustomDomain(ks: string, params: { eventId: number }): Promise<string> {
+    return this.post(ks, this.paths.customDomain.get, params, 'getCustomDomain')
+  }
+
+  async setCustomDomain(ks: string, params: { eventId: number; domain: string }): Promise<string> {
+    return this.post(ks, this.paths.customDomain.set, params, 'setCustomDomain')
+  }
+
+  async unsetCustomDomain(ks: string, params: { eventId: number }): Promise<string> {
+    return this.post(ks, this.paths.customDomain.unset, params, 'unsetCustomDomain')
+  }
+
+  async listAllowedCustomDomains(ks: string, params: { eventId: number }): Promise<string> {
+    return this.post(ks, this.paths.customDomain.listAllowed, params, 'listAllowedCustomDomains')
+  }
+
+  /**
+   * POST a JSON body to a Public API path and return the raw response text
+   * @param ks Kaltura Session for this request
+   * @param path Path relative to the API base URL
+   * @param body Request body (undefined fields are dropped by JSON.stringify)
+   * @param callerName Name of the calling function for error context
+   */
+  private async post(ks: string, path: string, body: unknown, callerName: string): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/${path}`, {
+      method: 'POST',
+      headers: this.getHeaders(ks),
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      await this.handleResponseError(response, callerName)
     }
     return await response.text()
   }

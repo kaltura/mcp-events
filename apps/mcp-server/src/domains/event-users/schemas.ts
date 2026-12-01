@@ -64,7 +64,7 @@ export const ListEventUsersDto = z.object({
   pager: z
     .object({
       offset: z.number().default(0).describe('Offset (0-based). Default: 0'),
-      limit: z.number().default(30).describe('Page size. Default: 30'),
+      limit: z.number().min(1).max(500).default(30).describe('Page size (1-500). Default: 30'),
     })
     .optional()
     .describe('Pagination options'),
