@@ -1,17 +1,19 @@
 import { z } from 'zod'
 
+const SpeakerOrder = z
+  .number()
+  .int()
+  .refine((v) => v >= 1 || v === -1, { message: 'order must be >= 1, or -1 when the speaker is hidden' })
+
 const SpeakerInputDto = z.object({
   userId: z
     .string()
     .describe(
       "Hashed Kaltura user ID of the event user to add as speaker. User must already have the Speaker role on the event (via invite-event-user or update-event-user). Obtain the ID from list-event-users. Example: '1ef91ea60970881d430d4c6658eb8dba12a25e6083037b594a1871d129dd32b9'",
     ),
-  order: z
-    .number()
-    .min(1)
-    .optional()
-    .default(0)
-    .describe('Display order on the session page (0-based, lower = appears first). Example: 1'),
+  order: SpeakerOrder.optional().describe(
+    'Display order on the session page (1-based, lower = appears first; use -1 when the speaker is hidden). Example: 1',
+  ),
   isHidden: z
     .boolean()
     .optional()
@@ -73,11 +75,9 @@ const SpeakerUpdateInputDto = z.object({
     .describe(
       "Hashed Kaltura user ID of the speaker to update. Obtain the ID from list-event-users or list-session-participants. Example: '1ef91ea60970881d430d4c6658eb8dba12a25e6083037b594a1871d129dd32b9'",
     ),
-  order: z
-    .number()
-    .min(1)
-    .optional()
-    .describe('New display order on the session page (0-based, lower = appears first). Example: 1'),
+  order: SpeakerOrder.optional().describe(
+    'New display order on the session page (1-based, lower = appears first; use -1 when the speaker is hidden). Example: 1',
+  ),
   isHidden: z
     .boolean()
     .optional()

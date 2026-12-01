@@ -23,7 +23,7 @@ export function registerEventTools(
       {
         title: 'Create a Kaltura Event',
         description:
-          'Creates a new virtual event with provided configuration including name, start/end dates, templates, and timezone settings',
+          'Creates a new virtual event with provided configuration including name, start/end dates, templates, and timezone settings. Optionally creates it as a Single Session event (createSingleSession / singleSessionType).',
         inputSchema: CreateEventDto,
         annotations: {
           destructiveHint: false,
@@ -32,7 +32,16 @@ export function registerEventTools(
           readOnlyHint: false,
         },
       },
-      async ({ name, templateId, startDate, endDate, timezone, description }) => {
+      async ({
+        name,
+        templateId,
+        startDate,
+        endDate,
+        timezone,
+        description,
+        createSingleSession,
+        singleSessionType,
+      }) => {
         try {
           const result = await publicApiClient.createEvent(ks, {
             name,
@@ -41,6 +50,8 @@ export function registerEventTools(
             endDate,
             timezone,
             description,
+            createSingleSession,
+            singleSessionType,
           })
           return { content: [{ type: 'text', text: result }] }
         } catch (error) {
@@ -233,9 +244,9 @@ export function registerEventTools(
           readOnlyHint: true,
         },
       },
-      async ({ filter, pager }) => {
+      async ({ filter, pager, orderBy }) => {
         try {
-          const result = await publicApiClient.listEvents(ks, { filter, pager })
+          const result = await publicApiClient.listEvents(ks, { filter, pager, orderBy })
           return { content: [{ type: 'text', text: JSON.stringify(result) }] }
         } catch (error) {
           return {

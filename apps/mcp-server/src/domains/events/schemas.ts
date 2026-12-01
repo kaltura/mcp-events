@@ -11,6 +11,13 @@ const templateIdEnum = z
   )
 const ObjectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId')
 
+export const SingleSessionTypeEnum = z
+  .enum(['LiveWebcast', 'LiveKME', 'SimuLive'])
+  .describe(
+    "Type of the single session to create. Only applies when createSingleSession is true. If omitted, the template must define exactly one session and its type is used. 'MeetingEntry' and 'VirtualLearningRoom' are not supported for single session events.",
+  )
+export type SingleSessionType = z.infer<typeof SingleSessionTypeEnum>
+
 export const CreateEventDto = z.object({
   templateId: z
     .union([templateIdEnum, ObjectId])
@@ -26,6 +33,13 @@ export const CreateEventDto = z.object({
     .describe(
       "Event Timezone. Example: 'America/New_York'. Accepting the Official time zone database version 2022f",
     ),
+  createSingleSession: z
+    .boolean()
+    .optional()
+    .describe(
+      'Create the event as a Single Session event (one session serves as the entire event) instead of the multi-session structure defined by the template. Requires the partner to have the Single Session capability enabled.',
+    ),
+  singleSessionType: SingleSessionTypeEnum.optional(),
 })
 
 export const DeleteEventDto = z.object({
@@ -73,14 +87,15 @@ export type TListEventFilterDto = z.infer<typeof ListEventFilterDto>
 
 export const PagerDto = z.object({
   offset: z.number().default(0).describe('Page index. Default: 0. Example: 0'),
-  limit: z.number().min(1).max(15).default(15).describe('Page size. Default: 30. Example: 10'),
+  limit: z.number().min(1).max(15).default(5).describe('Page size (1-15). Default: 5. Example: 10'),
 })
 
 export const EventOrderBy = z
   .enum(['+name', '-name', '+createdAt', '-createdAt', '+startDate', '-startDate'])
   .describe(
-    "Sort order. '+name' A-Z by name, '-name' Z-A by name, '+createdAt' oldest first, '-createdAt' newest first, '+startDate' earliest start first, '-startDate' latest start first.",
+    "Sort order. '+name' A-Z by name, '-name' Z-A by name, '+createdAt' oldest first, '-createdAt' newest first, '+startDate' earliest start first, '-startDate' latest start first. Default: '-createdAt'.",
   )
+export type TEventOrderBy = z.infer<typeof EventOrderBy>
 
 export const ListEventDto = z.object({
   filter: ListEventFilterDto.optional().describe('Filter information.'),

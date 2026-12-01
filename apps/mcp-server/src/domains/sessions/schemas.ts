@@ -28,13 +28,6 @@ export const ListSessionDto = z.object({
   eventId: z.number().describe('Event ID. Example: 98765'),
 })
 
-export const ListSessionSpeakersDto = z.object({
-  eventId: z.number().describe('Event ID. Example: 98765'),
-  sessionId: z
-    .string()
-    .describe("Session Entry ID (Belonging to the specified event). Example: '1_abcd1234'"),
-})
-
 export const CreateSessionDto = z.object({
   id: z.number().describe('Event ID. Example: 98765'),
   session: z.object({
@@ -44,7 +37,7 @@ export const CreateSessionDto = z.object({
       .describe(
         "Session type. Allowed values: 'MeetingEntry' (Interactive Room — participants join with camera/mic), 'LiveWebcast' (one-way broadcast to large audience), 'SimuLive' (pre-recorded video broadcast as live), 'LiveKME' (DIY live webcast via Kaltura MediaEngine), 'VirtualLearningRoom' (educational session), 'Invalid' (placeholder, do not use).",
       ),
-    description: z.string().describe("Session Description. Example: 'Session 1 description'"),
+    description: z.string().optional().describe("Session Description. Example: 'Session 1 description'"),
     startDate: z
       .string()
       .datetime()
@@ -68,4 +61,35 @@ export const CreateSessionDto = z.object({
       .optional(),
   }),
 })
-export type TCreateSessionDto = z.infer<typeof CreateSessionDto>
+
+export const UpdateSessionDto = z.object({
+  eventId: z.number().describe('Event ID the session belongs to. Example: 98765'),
+  sessionId: z.string().describe("Session entry ID to update. Example: '0_4q5ie48b'"),
+  name: z.string().optional().describe("Session name. Example: 'Keynote session'"),
+  description: z
+    .string()
+    .optional()
+    .describe("Session description. Example: 'Quarterly company keynote session'"),
+  startDate: z
+    .string()
+    .datetime()
+    .optional()
+    .describe("Session start date (ISO 8601). Example: '2025-05-01T14:00:00Z'"),
+  endDate: z
+    .string()
+    .datetime()
+    .optional()
+    .describe("Session end date (ISO 8601). Example: '2025-05-01T15:00:00Z'"),
+  tags: z.array(z.string()).optional().describe("Session tags. Example: ['Keynote', '2025']"),
+  visibility: z
+    .nativeEnum(SessionVisibility)
+    .optional()
+    .describe(
+      "Session visibility on the host event. 'published': visible on the event site if in related media. 'unlisted': accessible only via direct link (KMS only). 'private': visible on the event site even when not in related media.",
+    ),
+})
+
+export const DeleteSessionDto = z.object({
+  eventId: z.number().describe('Event ID the session belongs to. Example: 98765'),
+  sessionId: z.string().describe("Session entry ID to delete. Example: '0_4q5ie48b'"),
+})

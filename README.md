@@ -29,6 +29,8 @@ MCP server for Kaltura's Event Platform API.
 | | `duplicate-event` | Create a copy of an existing event with all its configurations |
 | Sessions | `create-event-session` | Add a new session to an existing event |
 | | `list-event-sessions` | Get all sessions for a specific event |
+| | `update-event-session` | Update a session's properties and/or visibility |
+| | `delete-event-session` | Permanently delete a session from an event |
 | Event Users | `invite-event-user` | Invite a user to an event with specified roles |
 | | `list-event-users` | List users registered for an event with filtering |
 | | `update-event-user` | Update an event user's profile and roles |
@@ -37,10 +39,14 @@ MCP server for Kaltura's Event Platform API.
 | | `update-session-participants` | Update role, order, or visibility of existing session speakers |
 | | `list-session-participants` | List speakers and moderators for a session |
 | | `remove-session-participants` | Remove speakers or moderators from a session |
-| Team Members | `create-team-member` | Create an account-level Event Platform team member |
-| | `list-team-members` | List account-level team members |
-| | `update-team-member` | Update a team member's profile or role |
-| | `delete-team-member` | Remove a team member from the platform |
+| Media | `list-event-media` | List an event's media entries with filtering, sorting and pagination |
+| | `update-event-media` | Update a media entry's name, description or visibility |
+| | `delete-event-media` | Permanently delete a media entry from an event |
+| Registration | `set-event-registration-status` | Open or close registration for an event |
+| Custom Domains | `get-event-custom-domain` | Get an event's custom domain and verification status |
+| | `list-allowed-custom-domains` | List the domain suffixes the account may use |
+| | `set-event-custom-domain` | Assign or replace an event's custom domain |
+| | `unset-event-custom-domain` | Remove an event's custom domain |
 
 
 

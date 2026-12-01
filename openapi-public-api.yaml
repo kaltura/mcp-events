@@ -231,7 +231,7 @@ paths:
               example:
                 jobId: 1234567890abcdef
                 jobState: completed
-                eventId: abcdef1234567890
+                eventId: 123456
                 status: ok
       security:
         - ks: []
@@ -278,6 +278,67 @@ paths:
         configuration
       tags: &a2
         - Sessions
+  /api/v1/sessions/update:
+    post:
+      operationId: update
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSessionRequestDto"
+      responses:
+        "200":
+          description: Session updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateSessionResponseDto"
+              example:
+                session:
+                  id: 0_4q5ie48b
+                  createdAt: 2024-01-01T12:00:00Z
+                  updatedAt: 2024-01-02T12:00:00Z
+                  name: Sample Session
+                  description: This is a sample session description.
+                  startDate: 2024-02-01T10:00:00Z
+                  endDate: 2024-02-01T11:00:00Z
+                  tags:
+                    - QA
+                    - Workshop
+                  rsvpCount: 150
+                  type: MeetingEntry
+                  visibility: published
+                  thumbnailUrl: https://example.com/thumbnail.png
+                status: ok
+      security:
+        - ks: []
+      summary: Updates properties and/or publishing status of an existing session
+      tags: *a2
+  /api/v1/sessions/delete:
+    post:
+      operationId: delete
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteSessionRequestDto"
+      responses:
+        "200":
+          description: Session deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteSessionResponseDto"
+              example:
+                status: ok
+      security:
+        - ks: []
+      summary: Permanently deletes a session
+      tags: *a2
   /api/v1/sessions/list:
     post:
       operationId: list
@@ -318,6 +379,7 @@ paths:
       tags: *a2
   /api/v1/sessions/speakerList:
     post:
+      deprecated: true
       operationId: speakerList
       parameters: []
       requestBody:
@@ -462,6 +524,85 @@ paths:
         - ks: []
       summary: Retrieves a list of Event Platform team members
       tags: *a3
+  /api/v1/team-members/assignEventRole:
+    post:
+      operationId: assignEventRole
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignEventRoleRequestDto"
+      responses:
+        "200":
+          description: Event role assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignEventRoleResponseDto"
+              example:
+                status: ok
+      security:
+        - ks: []
+      summary: Assigns a team member's current Organizer or Content Manager role to a
+        specific event
+      tags: *a3
+  /api/v1/team-members/unassignEventRole:
+    post:
+      operationId: unassignEventRole
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnassignEventRoleRequestDto"
+      responses:
+        "200":
+          description: Event role unassigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnassignEventRoleResponseDto"
+              example:
+                status: ok
+      security:
+        - ks: []
+      summary: Removes a team member's event-scoped Organizer or Content Manager role
+        from a specific event
+      tags: *a3
+  /api/v1/team-members/listEventRoles:
+    post:
+      operationId: listEventRoles
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListEventRolesRequestDto"
+      responses:
+        "200":
+          description: List of team members with an event-scoped role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListEventRolesResponseDto"
+              example:
+                status: ok
+                teamMembers:
+                  - id: user_123456
+                    firstName: John
+                    lastName: Doe
+                    email: john@example.com
+                    role: Organizer
+                    lastLoginAt: 2023-01-04T10:00:00.000Z
+      security:
+        - ks: []
+      summary: Lists team members who currently hold an Organizer or Content Manager
+        role for a specific event
+      tags: *a3
   /api/v1/event-users/invite:
     post:
       operationId: invite
@@ -599,6 +740,89 @@ paths:
         - ks: []
       summary: Removes a user from the event context including their session roles and
         groups
+      tags: *a4
+  /api/v1/event-users/generate-login-link:
+    post:
+      operationId: generateLoginLink
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateLoginLinkRequestDto"
+            examples:
+              example:
+                value:
+                  eventId: 98765
+                  userId: 1ef91ea60970881d430d4c6658eb8dba12a25e6083037b594a1871d129dd32b9
+      responses:
+        "200":
+          description: Login link generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateLoginLinkResponseDto"
+              example:
+                userId: 1ef91ea60970881d430d4c6658eb8dba12a25e6083037b594a1871d129dd32b9
+                loginLink: https://example.mediaspace.kaltura.com/emaillogin/user/auth-redirect?ks=djJ8...
+                status: ok
+      security:
+        - ks: []
+      summary: Generates a one-click login link for an event user, event team member,
+        or account admin
+      tags: *a4
+  /api/v1/event-users/bulk-invite:
+    post:
+      operationId: bulkInvite
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkInviteEventUsersRequestDto"
+      responses:
+        "200":
+          description: Bulk invite started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkInviteEventUsersResponseDto"
+              example:
+                processId: 1_abc123de
+                status: ok
+      security:
+        - ks: []
+      summary: Invites up to 1000 users to the event asynchronously; returns a
+        processId to poll for status
+      tags: *a4
+  /api/v1/event-users/bulk-invite-status:
+    post:
+      operationId: bulkInviteStatus
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkInviteStatusRequestDto"
+      responses:
+        "200":
+          description: Bulk invite status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkInviteStatusResponseDto"
+              example:
+                totalCount: 50
+                processed: 50
+                state: done
+                alreadyRegistered: []
+                status: ok
+      security:
+        - ks: []
+      summary: Returns the progress of a previously submitted bulk invite job
       tags: *a4
   /api/v1/session-participants/add:
     post:
@@ -740,6 +964,240 @@ paths:
         - ks: []
       summary: Lists all speakers and moderators for a session
       tags: *a5
+  /api/v1/registration/setStatus:
+    post:
+      operationId: setStatus
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRegistrationStatusRequestDto"
+      responses:
+        "200":
+          description: Updated registration status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetRegistrationStatusResponseDto"
+              example:
+                registration:
+                  eventId: 98765
+                  isRegistrationOpen: true
+                status: ok
+      security:
+        - ks: []
+      summary: Opens or closes registration for an event
+      tags:
+        - Registration
+  /api/v1/custom-domains/get:
+    post:
+      operationId: get
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetCustomDomainRequestDto"
+      responses:
+        "200":
+          description: Current custom domain details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCustomDomainResponseDto"
+              example:
+                customDomain:
+                  eventId: 98765
+                  domain: join.acme.com
+                  status: ready
+                status: ok
+      security:
+        - ks: []
+      summary: Retrieves an event's current custom domain and its verification status
+      tags: &a6
+        - Custom Domains
+  /api/v1/custom-domains/set:
+    post:
+      operationId: set
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetCustomDomainRequestDto"
+      responses:
+        "200":
+          description: Custom domain set (pending verification)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetCustomDomainResponseDto"
+              example:
+                customDomain:
+                  eventId: 98765
+                  domain: join.acme.com
+                  status: pending
+                status: ok
+      security:
+        - ks: []
+      summary: Sets or replaces the custom domain for an event. The domain must
+        already have a CNAME pointing at Kaltura and must fall under one of the
+        partner's allowed domain suffixes (see listAllowed). Replaces any custom
+        domain already assigned to the event. Verification happens
+        asynchronously — the returned status will be "pending"; poll `get` to
+        confirm it becomes "ready".
+      tags: *a6
+  /api/v1/custom-domains/unset:
+    post:
+      operationId: unset
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnsetCustomDomainRequestDto"
+      responses:
+        "200":
+          description: Custom domain removed; event reverted to its default host
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnsetCustomDomainResponseDto"
+              example:
+                customDomain:
+                  eventId: 98765
+                  domain: null
+                  status: null
+                status: ok
+      security:
+        - ks: []
+      summary: Removes the event's custom domain. The event reverts to its
+        Kaltura-assigned default host (readable via events/get or events/list
+        once removed) rather than being left without one.
+      tags: *a6
+  /api/v1/custom-domains/listAllowed:
+    post:
+      operationId: listAllowed
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListAllowedCustomDomainsRequestDto"
+      responses:
+        "200":
+          description: Allowed domain suffixes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAllowedCustomDomainsResponseDto"
+              example:
+                allowedDomains:
+                  - events.acme.com
+                status: ok
+      security:
+        - ks: []
+      summary: Lists the domain suffixes permitted for this partner
+      tags: *a6
+  /api/v1/media/list:
+    post:
+      operationId: list
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListMediaRequestDto"
+      responses:
+        "200":
+          description: List of event media
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListMediaResponseDto"
+              example:
+                media:
+                  - id: 1_abc12345
+                    name: Keynote recording
+                    description: Recording of the opening keynote
+                    type: video
+                    visibility: published
+                    thumbnailUrl: https://cfvod.kaltura.com/p/999/sp/99900/thumbnail/entry_id/1_abc12345/version/100002
+                    createdBy: jane@example.com
+                    createdAt: 2025-01-01T10:00:00.000Z
+                    updatedAt: 2025-01-02T10:00:00.000Z
+                totalCount: 1
+                status: ok
+      security:
+        - ks: []
+      summary: Returns a paginated list of the event media with optional filtering and
+        sorting
+      tags: &a7
+        - Media
+  /api/v1/media/update:
+    post:
+      operationId: update
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMediaRequestDto"
+      responses:
+        "200":
+          description: Media updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateMediaResponseDto"
+              example:
+                media:
+                  id: 1_abc12345
+                  name: Keynote recording
+                  description: Recording of the opening keynote
+                  type: video
+                  visibility: published
+                  thumbnailUrl: https://cfvod.kaltura.com/p/999/sp/99900/thumbnail/entry_id/1_abc12345/version/100002
+                  createdBy: jane@example.com
+                  createdAt: 2025-01-01T10:00:00.000Z
+                  updatedAt: 2025-01-02T10:00:00.000Z
+                status: ok
+      security:
+        - ks: []
+      summary: Updates the name, description and/or visibility of an event media
+      tags: *a7
+  /api/v1/media/delete:
+    post:
+      operationId: delete
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteMediaRequestDto"
+      responses:
+        "200":
+          description: Media deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteMediaResponseDto"
+              example:
+                status: ok
+      security:
+        - ks: []
+      summary: Permanently deletes an event media entry. Sessions using it as their
+        source media lose their source
+      tags: *a7
   /metrics:
     get:
       operationId: index
@@ -761,17 +1219,18 @@ tags:
     description: 👥 Event Platform Team Members
   - name: Sessions
     description: 🕒 Event Sessions
-servers:
-  - url: http://localhost:3001
-  - url: https://events-api.nvq2.ovp
-  - url: https://events-api.nvp1.ovp.kaltura.com
-  - url: https://events-api.irp2.ovp.kaltura.com
-  - url: https://events-api.frp2.ovp.kaltura.com
+  - name: Registration
+    description: 📝 Event Registration
+  - name: Custom Domains
+    description: 🌐 Event Custom Domains
+  - name: Media
+    description: 🎬 Event Media
+servers: []
 components:
   securitySchemes:
     ks:
       scheme: bearer
-      bearerFormat: JWT
+      bearerFormat: KS
       type: http
   schemas:
     CreateEventRequestDto:
@@ -801,6 +1260,27 @@ components:
           type: string
           description: Event Timezone
           example: America/New_York
+        createSingleSession:
+          type: boolean
+          description: Whether to create the event as a Single Session event — a single
+            session that serves as the entire event — instead of the
+            multi-session/channel structure defined by the template. Requires
+            the partner to have the Single Session capability enabled. If true
+            and `singleSessionType` is not provided, the selected template must
+            define exactly one session, and that session's type is used
+            automatically.
+        singleSessionType:
+          type: string
+          description: The type of the single session to create. Only applies when
+            `createSingleSession` is true. If omitted while
+            `createSingleSession` is true, the selected template must define
+            exactly one session, and that session's type is used automatically.
+            VirtualLearningRoom and MeetingEntry are not supported for single
+            session events.
+          enum:
+            - LiveWebcast
+            - LiveKME
+            - SimuLive
       required:
         - templateId
         - name
@@ -888,7 +1368,7 @@ components:
       properties:
         event:
           description: Created event details
-          example: &a6
+          example: &a8
             id: 1
             publicDomain: example.com
             name: Sample Event
@@ -925,6 +1405,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - event
@@ -943,7 +1425,7 @@ components:
       properties:
         event:
           description: Deleted event details
-          example: *a6
+          example: *a8
           allOf:
             - $ref: "#/components/schemas/PublicEventDto"
         status:
@@ -959,6 +1441,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - event
@@ -1063,7 +1547,7 @@ components:
         events:
           description: List of events
           example:
-            - *a6
+            - *a8
           type: array
           items:
             $ref: "#/components/schemas/PublicEventDto"
@@ -1084,6 +1568,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - events
@@ -1143,7 +1629,7 @@ components:
       properties:
         event:
           description: Updated event details
-          example: *a6
+          example: *a8
           allOf:
             - $ref: "#/components/schemas/PublicEventDto"
         status:
@@ -1159,6 +1645,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - event
@@ -1248,6 +1736,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - jobId
@@ -1280,10 +1770,10 @@ components:
             - unknown
           example: completed
         eventId:
-          type: string
+          type: number
           description: Event identifier for the duplicated event, only if the job state is
             completed
-          example: 1234567890abcdef
+          example: 123456
         status:
           type: string
           description: Status of the request
@@ -1297,6 +1787,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - jobId
@@ -1330,6 +1822,7 @@ components:
             - published
             - unlisted
             - private
+          default: published
         startDate:
           type: string
           description: Session start date (ISO 8601 string)
@@ -1361,6 +1854,8 @@ components:
       required:
         - name
         - type
+        - startDate
+        - endDate
     CreateSessionRequestDto:
       type: object
       properties:
@@ -1474,7 +1969,7 @@ components:
       properties:
         session:
           description: Created session details
-          example: &a7
+          example: &a9
             id: 0_4q5ie48b
             createdAt: 2024-01-01T12:00:00Z
             updatedAt: 2024-01-02T12:00:00Z
@@ -1504,9 +1999,117 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - session
+        - status
+    UpdateSessionRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Event ID the session belongs to
+          example: 98765
+        sessionId:
+          type: string
+          description: Session entry ID to update
+          example: 0_4q5ie48b
+        name:
+          type: string
+          description: Session name
+          example: Keynote session
+        description:
+          type: string
+          description: Session description
+          example: Quarterly company keynote session
+        startDate:
+          type: string
+          description: Session start date (ISO 8601 string)
+          example: 2025-05-01T14:00:00Z
+        endDate:
+          type: string
+          description: Session end date (ISO 8601 string)
+          example: 2025-05-01T15:00:00Z
+        tags:
+          description: List of session tags
+          example:
+            - Keynote
+            - "2025"
+          type: array
+          items:
+            type: string
+        visibility:
+          type: string
+          description: Session visibility on the host event
+          enum:
+            - published
+            - unlisted
+            - private
+      required:
+        - eventId
+        - sessionId
+    UpdateSessionResponseDto:
+      type: object
+      properties:
+        session:
+          description: Updated session
+          allOf:
+            - $ref: "#/components/schemas/PublicSessionDto"
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - session
+        - status
+    DeleteSessionRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Event ID the session belongs to
+          example: 98765
+        sessionId:
+          type: string
+          description: Session entry ID to delete
+          example: 0_4q5ie48b
+      required:
+        - eventId
+        - sessionId
+    DeleteSessionResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
         - status
     ListSessionRequestDto:
       type: object
@@ -1523,7 +2126,7 @@ components:
         sessions:
           description: List of sessions
           example:
-            - *a7
+            - *a9
           type: array
           items:
             $ref: "#/components/schemas/PublicSessionDto"
@@ -1540,6 +2143,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - sessions
@@ -1634,6 +2239,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - speakers
@@ -1720,10 +2327,12 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
         teamMember:
           description: The created team member details
-          example: &a8
+          example: &a10
             id: user_123456
             firstName: John
             lastName: Doe
@@ -1779,10 +2388,12 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
         teamMember:
           description: Updated team member details
-          example: *a8
+          example: *a10
           allOf:
             - $ref: "#/components/schemas/PublicTeamDto"
       required:
@@ -1813,6 +2424,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - status
@@ -1856,11 +2469,13 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
         teamMembers:
           description: List of team members
           example:
-            - *a8
+            - *a10
           type: array
           items:
             $ref: "#/components/schemas/PublicTeamDto"
@@ -1868,6 +2483,140 @@ components:
         - totalCount
         - status
         - teamMembers
+    AssignEventRoleRequestDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Team member Kaltura id
+          example: e3b0c44298fc1c149
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - id
+        - eventId
+    AssignEventRoleResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - status
+    UnassignEventRoleRequestDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Team member Kaltura id
+          example: e3b0c44298fc1c149
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - id
+        - eventId
+    UnassignEventRoleResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - status
+    ListEventRolesRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - eventId
+    PublicEventRoleMemberDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Team member Kaltura user ID
+        firstName:
+          type: string
+          description: Team member first name
+        lastName:
+          type: string
+          description: Team member last name
+        email:
+          type: string
+          description: Team member email
+        role:
+          type: string
+          description: Team member's role for this event (Organizer or Content Manager)
+          enum:
+            - Organizer
+            - ContentManager
+        lastLoginAt:
+          type: string
+          description: Team member last login time (ISO string)
+      required:
+        - id
+        - email
+    ListEventRolesResponseDto:
+      type: object
+      properties:
+        teamMembers:
+          description: Team members who currently hold an Organizer or Content Manager
+            role for this event
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicEventRoleMemberDto"
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - teamMembers
+        - status
     InviteEventUserRequestDto:
       type: object
       properties:
@@ -1993,6 +2742,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - user
@@ -2073,6 +2824,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - users
@@ -2142,6 +2895,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - user
@@ -2175,8 +2930,226 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
+        - status
+    GenerateLoginLinkRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        userId:
+          type: string
+          description: ID of the user to generate a login link for
+          example: 1ef91ea60970881d430d4c6658eb8dba12a25e6083037b594a1871d129dd32b9
+      required:
+        - eventId
+        - userId
+    GenerateLoginLinkResponseDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          description: ID of the user the login link was generated for
+        loginLink:
+          type: string
+          description: One-click login link. Time-limited; treat it as a credential
+          example: https://example.mediaspace.kaltura.com/emaillogin/user/auth-redirect?ks=djJ8...
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - userId
+        - loginLink
+        - status
+    BulkInviteUserInputDto:
+      type: object
+      properties:
+        email:
+          type: string
+          description: Email address
+          example: jane@example.com
+        firstName:
+          type: string
+          description: First name
+          example: Jane
+        lastName:
+          type: string
+          description: Last name
+          example: Doe
+        roles:
+          type: array
+          description: 'Event roles to assign (default: ["Attendees"])'
+          example:
+            - Speaker
+          items:
+            type: string
+            enum:
+              - Attendees
+              - Speaker
+              - Moderator
+        title:
+          type: string
+          description: Job title
+          example: VP Engineering
+        company:
+          type: string
+          description: Company name
+          example: Acme Corp
+        bio:
+          type: string
+          description: Bio / description
+        language:
+          type: string
+          description: Language code
+          enum:
+            - en
+            - ca-es
+            - da
+            - de
+            - es
+            - fi
+            - fr
+            - fr-ca
+            - it
+            - ja
+            - ko
+            - nl
+            - pt-br
+            - ru
+            - sr
+            - sv
+            - zh-Hant
+            - zh-Hans
+            - zh_temp
+            - zh_tw
+      required:
+        - email
+        - firstName
+        - lastName
+    BulkInviteEventUsersRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        users:
+          description: Users to invite (max 1000)
+          type: array
+          items:
+            $ref: "#/components/schemas/BulkInviteUserInputDto"
+        skipEmail:
+          type: boolean
+          description: Skip sending invitation emails
+          default: false
+      required:
+        - eventId
+        - users
+    BulkInviteEventUsersResponseDto:
+      type: object
+      properties:
+        processId:
+          type: string
+          description: Process ID to poll for invite status
+          example: 1_abc123de
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - processId
+        - status
+    BulkInviteStatusRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        processId:
+          type: string
+          description: Process ID returned by bulk-invite
+          example: 1_abc123de
+      required:
+        - eventId
+        - processId
+    BulkInviteStatusResponseDto:
+      type: object
+      properties:
+        totalCount:
+          type: number
+          description: Total number of users to be invited
+          example: 50
+        processed:
+          type: number
+          description: Number of users processed so far
+          example: 20
+        state:
+          type: string
+          description: Current invite job state
+          enum:
+            - started
+            - active
+            - done
+          example: active
+        alreadyRegistered:
+          description: Emails of users who were already registered and skipped
+          example:
+            - already@example.com
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - totalCount
+        - processed
+        - state
+        - alreadyRegistered
         - status
     SpeakerInputDto:
       type: object
@@ -2186,7 +3159,7 @@ components:
           description: Event user ID (from event-users/invite)
         order:
           type: number
-          description: Display order (default 0)
+          description: Display order (min 1, or -1 when speaker is hidden)
           default: 0
         isHidden:
           type: boolean
@@ -2243,6 +3216,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - status
@@ -2290,6 +3265,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - status
@@ -2301,7 +3278,7 @@ components:
           description: User ID of the speaker to update
         order:
           type: number
-          description: New display order
+          description: New display order (min 1, or -1 when speaker is hidden)
         isHidden:
           type: boolean
           description: Whether the speaker is hidden
@@ -2349,6 +3326,8 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - status
@@ -2440,8 +3419,488 @@ components:
             - NEW_LOGIN_REQUIRED
             - MISSING_OTP
             - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
           example: ok
       required:
         - speakers
         - moderators
+        - status
+    SetRegistrationStatusRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        isRegistrationOpen:
+          type: boolean
+          description: Whether registration should be open (true) or closed (false)
+          example: true
+      required:
+        - eventId
+        - isRegistrationOpen
+    PublicRegistrationDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        isRegistrationOpen:
+          type: boolean
+          description: Whether registration is currently open
+          example: true
+      required:
+        - eventId
+        - isRegistrationOpen
+    SetRegistrationStatusResponseDto:
+      type: object
+      properties:
+        registration:
+          description: Updated registration status
+          allOf:
+            - $ref: "#/components/schemas/PublicRegistrationDto"
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - registration
+        - status
+    GetCustomDomainRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - eventId
+    PublicCustomDomainDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        domain:
+          type: string
+          description: The custom domain currently assigned to the event, or null if none
+            is set
+          example: join.acme.com
+          nullable: true
+        status:
+          type: string
+          description: Verification status of the custom domain. Always "pending"
+            immediately after setting a domain — ownership (CNAME) verification
+            happens asynchronously. Null when no custom domain is set.
+          enum:
+            - ready
+            - pending
+            - error
+          example: pending
+          nullable: true
+        errorReason:
+          type: string
+          description: Human-readable reason the domain failed verification. Present only
+            when status is "error".
+          example: "Ownership failed: No CNAME was detected for the selected hostname on
+            your domains DNS."
+      required:
+        - eventId
+        - domain
+        - status
+    GetCustomDomainResponseDto:
+      type: object
+      properties:
+        customDomain:
+          description: Current custom domain details
+          allOf:
+            - $ref: "#/components/schemas/PublicCustomDomainDto"
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - customDomain
+        - status
+    SetCustomDomainRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        domain:
+          type: string
+          description: The custom domain to assign to the event. Must have a CNAME already
+            pointing at Kaltura, and its suffix (everything after the first
+            label) must be one of the domains returned by listAllowed. Replaces
+            any custom domain already set on the event.
+          example: join.acme.com
+      required:
+        - eventId
+        - domain
+    SetCustomDomainResponseDto:
+      type: object
+      properties:
+        customDomain:
+          description: The custom domain as set. Status will be "pending" until ownership
+            is verified.
+          allOf:
+            - $ref: "#/components/schemas/PublicCustomDomainDto"
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - customDomain
+        - status
+    UnsetCustomDomainRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - eventId
+    UnsetCustomDomainResponseDto:
+      type: object
+      properties:
+        customDomain:
+          description: The resulting state. domain and status are null; the event reverts
+            to its default host (readable via events/get or events/list).
+          allOf:
+            - $ref: "#/components/schemas/PublicCustomDomainDto"
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - customDomain
+        - status
+    ListAllowedCustomDomainsRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+      required:
+        - eventId
+    ListAllowedCustomDomainsResponseDto:
+      type: object
+      properties:
+        allowedDomains:
+          description: Domain suffixes permitted for this partner. A custom domain may use
+            one label of prefix on top of any of these (e.g. "join.acme.com" is
+            allowed when "acme.com" is in this list).
+          example:
+            - events.acme.com
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          description: Status of the request
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - allowedDomains
+        - status
+    ListMediaFilterDto:
+      type: object
+      properties:
+        searchTerm:
+          type: string
+          description: Partial match on media name, description and uploader name
+          example: keynote
+        mediaType:
+          type: string
+          description: Filter by media type
+          enum:
+            - video
+            - audio
+            - image
+            - document
+        visibility:
+          type: string
+          description: Filter by visibility. Supported on KMS-based events only
+          enum:
+            - published
+            - unlisted
+            - private
+        idIn:
+          description: Filter by media entry IDs (up to 100)
+          example:
+            - 1_abc12345
+          type: array
+          items:
+            type: string
+    ListMediaPagerDto:
+      type: object
+      properties:
+        offset:
+          type: number
+          description: Offset (0-based)
+          default: 0
+        limit:
+          type: number
+          description: Page size
+          default: 30
+    ListMediaRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Kaltura event ID
+          example: 98765
+        filter:
+          description: Filter options
+          allOf:
+            - $ref: "#/components/schemas/ListMediaFilterDto"
+        pager:
+          description: Pager options
+          allOf:
+            - $ref: "#/components/schemas/ListMediaPagerDto"
+        orderBy:
+          type: object
+          description: "Sort order: +createdAt, -createdAt, +updatedAt, -updatedAt"
+          default: -createdAt
+          example: -createdAt
+      required:
+        - eventId
+    PublicMediaDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Media entry ID
+        name:
+          type: string
+          description: Media name
+        description:
+          type: string
+          description: Media description (empty string when not set)
+        type:
+          type: string
+          description: Media type
+          enum:
+            - video
+            - audio
+            - image
+            - document
+        visibility:
+          type: string
+          description: Media visibility on the event. "unlisted" is supported on KMS-based
+            events only
+          enum:
+            - published
+            - unlisted
+            - private
+        thumbnailUrl:
+          type: string
+          description: Media thumbnail URL
+        createdBy:
+          type: string
+          description: "The user who uploaded the media: their email, or their Kaltura
+            user ID when they have no email"
+        createdAt:
+          type: string
+          description: Creation date of the media (ISO string)
+        updatedAt:
+          type: string
+          description: Last update date of the media (ISO string)
+      required:
+        - id
+        - name
+        - description
+        - type
+        - visibility
+        - thumbnailUrl
+        - createdBy
+        - createdAt
+        - updatedAt
+    ListMediaResponseDto:
+      type: object
+      properties:
+        media:
+          description: Event media
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicMediaDto"
+        totalCount:
+          type: number
+          description: Total number of media matching the filter
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - media
+        - totalCount
+        - status
+    UpdateMediaRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Event ID the media belongs to
+          example: 98765
+        mediaId:
+          type: string
+          description: Media entry ID to update
+          example: 1_abc12345
+        name:
+          type: string
+          description: Media name
+          example: Keynote recording
+        description:
+          type: string
+          description: Media description. Clearing the description is not supported
+          example: Recording of the opening keynote
+        visibility:
+          type: string
+          description: Media visibility on the event. "unlisted" is supported on KMS-based
+            events only
+          enum:
+            - published
+            - unlisted
+            - private
+      required:
+        - eventId
+        - mediaId
+    UpdateMediaResponseDto:
+      type: object
+      properties:
+        media:
+          description: Updated media
+          allOf:
+            - $ref: "#/components/schemas/PublicMediaDto"
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
+        - media
+        - status
+    DeleteMediaRequestDto:
+      type: object
+      properties:
+        eventId:
+          type: number
+          description: Event ID the media belongs to
+          example: 98765
+        mediaId:
+          type: string
+          description: Media entry ID to delete
+          example: 1_abc12345
+      required:
+        - eventId
+        - mediaId
+    DeleteMediaResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Request status
+          enum:
+            - ok
+            - Forbidden
+            - InvalidArgument
+            - RateLimitReached
+            - OperationNotAllowed
+            - ResourceDoesNotExist
+            - NEW_LOGIN_REQUIRED
+            - MISSING_OTP
+            - AuthLoginMissingOrg
+            - NO_EP_ACCOUNT
+            - GOOGLE_LOGIN_NOT_AVAILABLE
+          example: ok
+      required:
         - status

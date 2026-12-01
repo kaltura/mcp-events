@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/server'
-import { ListSessionDto, CreateSessionDto } from './schemas'
+import { ListSessionDto, CreateSessionDto, UpdateSessionDto, DeleteSessionDto } from './schemas'
 import { PublicApiClient } from '../../api/publicApiClient'
 import { hasScopes } from '../../auth/scope-check'
 
@@ -23,7 +23,7 @@ export function registerSessionTools(
       {
         title: 'Create an Event Session',
         description:
-          'Creates a new session for a specific event. Required fields: name, description, startDate, and endDate (all ISO 8601). Optional: type, tags, visibility, and other settings.',
+          "Creates a new session for a specific event. Required fields: name, type, startDate and endDate (ISO 8601). Optional: description, tags, visibility (defaults to 'published'), and other settings.",
         inputSchema: CreateSessionDto,
         annotations: {
           destructiveHint: false,
@@ -42,6 +42,76 @@ export function registerSessionTools(
               {
                 type: 'text',
                 text: `Error creating event session: ${error instanceof Error ? error.message : String(error)}`,
+              },
+            ],
+          }
+        }
+      },
+    )
+
+    server.registerTool(
+      'update-event-session',
+      {
+        title: 'Update an Event Session',
+        description:
+          "Updates an existing session's properties (name, description, start/end dates, tags) and/or its visibility. Only the provided fields are changed.",
+        inputSchema: UpdateSessionDto,
+        annotations: {
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: true,
+          readOnlyHint: false,
+        },
+      },
+      async ({ eventId, sessionId, name, description, startDate, endDate, tags, visibility }) => {
+        try {
+          const result = await publicApiClient.updateSession(ks, {
+            eventId,
+            sessionId,
+            name,
+            description,
+            startDate,
+            endDate,
+            tags,
+            visibility,
+          })
+          return { content: [{ type: 'text', text: result }] }
+        } catch (error) {
+          return {
+            content: [
+              {
+                type: 'text',
+                text: `Error updating event session: ${error instanceof Error ? error.message : String(error)}`,
+              },
+            ],
+          }
+        }
+      },
+    )
+
+    server.registerTool(
+      'delete-event-session',
+      {
+        title: 'Delete an Event Session',
+        description: 'Permanently deletes a session from an event. This cannot be undone.',
+        inputSchema: DeleteSessionDto,
+        annotations: {
+          destructiveHint: true,
+          idempotentHint: false,
+          openWorldHint: true,
+          readOnlyHint: false,
+        },
+      },
+      async ({ eventId, sessionId }) => {
+        try {
+          const result = await publicApiClient.deleteSession(ks, { eventId, sessionId })
+          return { content: [{ type: 'text', text: result }] }
+        } catch (error) {
+          return {
+            content: [
+              {
+                type: 'text',
+                text: `Error deleting event session: ${error instanceof Error ? error.message : String(error)}`,
               },
             ],
           }
